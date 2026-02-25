@@ -14,7 +14,8 @@ interface HotspotChartProps {
   data: {
     labels: string[]
     values: number[]
-    cumulative_pct: number[]
+    cumulative_pct?: number[]
+    types?: string[]
   }
 }
 
@@ -27,11 +28,18 @@ export default function HotspotChart({ data }: HotspotChartProps) {
     )
   }
 
-  const chartData = data.labels.map((label, i) => ({
-    name: label.length > 20 ? label.slice(0, 17) + '…' : label,
-    value: data.values[i],
-    cumPct: data.cumulative_pct[i],
-  }))
+  // Calculate cumulative percentage if not provided
+  const total = data.values.reduce((sum, v) => sum + v, 0)
+  let cumSum = 0
+  const chartData = data.labels.map((label, i) => {
+    cumSum += data.values[i]
+    return {
+      name: label.length > 20 ? label.slice(0, 17) + '…' : label,
+      value: data.values[i],
+      cumPct: data.cumulative_pct?.[i] ?? (total > 0 ? (cumSum / total) * 100 : 0),
+      type: data.types?.[i] || '',
+    }
+  })
 
   return (
     <div className="h-80">

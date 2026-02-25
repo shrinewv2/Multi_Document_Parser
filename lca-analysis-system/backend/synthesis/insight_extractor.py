@@ -1,4 +1,4 @@
-"""Stage 3 — LCA-Specific Insight Extraction."""
+"""Stage 3 — Document Insight Extraction."""
 
 from typing import Any
 
@@ -9,26 +9,25 @@ from backend.processing.bedrock_client import invoke_claude_sonnet, parse_json_r
 logger = structlog.get_logger(__name__)
 
 
-INSIGHT_EXTRACTION_PROMPT = """You are an expert LCA (Life Cycle Assessment) analyst.
+INSIGHT_EXTRACTION_PROMPT = """You are an expert document analyst.
 
-Given the following cross-document synthesis of an LCA study, extract specific insights.
+Given the following cross-document synthesis, extract specific insights.
 
-**Hotspot Analysis:** Which processes, materials, or life cycle stages contribute most to environmental impact? List the top 5 hotspots with estimated percentage contribution if data allows.
+**Key Themes:** What are the main themes and topics across all documents? List the top 5 themes.
 
-**Uncertainty Assessment:** Where is data quality weakest? Which results are most uncertain and why?
+**Important Statistics:** Extract key numbers, metrics, and statistics mentioned across documents.
 
-**Completeness Assessment:** What percentage of the product system is covered? What is missing?
+**Notable Entities:** List important people, organizations, products, or locations mentioned.
 
-**Impact Results Table:** Extract ALL impact category results into a single consolidated table:
-| Impact Category | Value | Unit | Life Cycle Stage | Source Document |
+**Data Quality Assessment:** Where is information most reliable? What areas have gaps or uncertainties?
 
-**Recommendations:** 3-5 specific, actionable recommendations for reducing the identified environmental hotspots.
+**Recommendations:** 3-5 specific, actionable recommendations or next steps based on the analysis.
 
 Format the output as Markdown with these EXACT sections:
-## Environmental Hotspots
-## Consolidated Impact Results
-## Uncertainty Assessment
-## Completeness
+## Key Themes
+## Important Statistics
+## Notable Entities
+## Data Quality Assessment
 ## Recommendations
 
 Cross-document synthesis:
@@ -37,27 +36,28 @@ Cross-document synthesis:
 ---"""
 
 
-STRUCTURED_INSIGHTS_PROMPT = """You are an LCA data extraction specialist.
+STRUCTURED_INSIGHTS_PROMPT = """You are a document data extraction specialist.
 
-From the following LCA analysis text, extract structured data as JSON:
+From the following document analysis text, extract structured data as JSON:
 
 {{
-    "functional_unit": "<string or null>",
-    "system_boundary": "<string or null>",
-    "impact_method": "<string or null>",
-    "impact_results": [
-        {{"category": "<name>", "value": <number>, "unit": "<unit>", "stage": "<stage or null>", "source": "<filename or null>"}}
+    "key_themes": ["<theme1>", "<theme2>", ...],
+    "key_findings": [
+        {{"finding": "<description>", "source": "<filename or null>", "confidence": "<high|medium|low>"}}
     ],
-    "hotspots": [
-        {{"process": "<name>", "contribution_pct": <number or null>, "impact_category": "<category>"}}
+    "entities": [
+        {{"name": "<name>", "type": "<person|organization|product|location|other>", "mentions": <count or null>}}
+    ],
+    "statistics": [
+        {{"metric": "<name>", "value": "<value>", "context": "<description>"}}
     ],
     "data_quality": "<Excellent|Good|Fair|Poor>",
     "completeness": <0.0-1.0>,
     "recommendations": ["<string>", ...]
 }}
 
-Be precise with numeric values. If data is not available, use null.
-Extract as many impact results and hotspots as possible from the text.
+Be precise with values. If data is not available, use null.
+Extract as many findings and entities as possible from the text.
 
 Analysis text:
 ---
@@ -66,16 +66,16 @@ Analysis text:
 
 
 async def extract_insights(synthesis_text: str) -> str:
-    """Extract LCA-specific insights from the cross-document synthesis (Markdown output)."""
+    """Extract document insights from the cross-document synthesis (Markdown output)."""
     prompt = INSIGHT_EXTRACTION_PROMPT.format(synthesis=synthesis_text)
 
     try:
         insights = await invoke_claude_sonnet(
             prompt=prompt,
             system=(
-                "You are an LCA insight extraction expert. "
+                "You are a document insight extraction expert. "
                 "Produce detailed, specific insights in Markdown format. "
-                "Include actual numbers and data wherever possible."
+                "Include actual data and specifics wherever possible."
             ),
             max_tokens=4096,
         )
@@ -86,7 +86,7 @@ async def extract_insights(synthesis_text: str) -> str:
     except Exception as e:
         logger.error("insight_extraction_error", error=str(e))
         return (
-            "## LCA Insights\n\n"
+            "## Document Insights\n\n"
             f"*Insight extraction failed: {str(e)}*"
         )
 
@@ -101,7 +101,7 @@ async def extract_structured_insights(
     try:
         raw = await invoke_claude_sonnet(
             prompt=prompt,
-            system="You are an LCA data extractor. Respond only with valid JSON.",
+            system="You are a document data extractor. Respond only with valid JSON.",
             max_tokens=4096,
         )
 
@@ -112,19 +112,18 @@ async def extract_structured_insights(
             return _default_structured_insights()
 
         # Ensure required keys
-        result.setdefault("functional_unit", None)
-        result.setdefault("system_boundary", None)
-        result.setdefault("impact_method", None)
-        result.setdefault("impact_results", [])
-        result.setdefault("hotspots", [])
+        result.setdefault("key_themes", [])
+        result.setdefault("key_findings", [])
+        result.setdefault("entities", [])
+        result.setdefault("statistics", [])
         result.setdefault("data_quality", "Fair")
         result.setdefault("completeness", 0.5)
         result.setdefault("recommendations", [])
 
         logger.info(
             "structured_insights_complete",
-            impact_results_count=len(result["impact_results"]),
-            hotspots_count=len(result["hotspots"]),
+            themes_count=len(result["key_themes"]),
+            findings_count=len(result["key_findings"]),
         )
 
         return result
@@ -137,11 +136,10 @@ async def extract_structured_insights(
 def _default_structured_insights() -> dict[str, Any]:
     """Return default structured insights when extraction fails."""
     return {
-        "functional_unit": None,
-        "system_boundary": None,
-        "impact_method": None,
-        "impact_results": [],
-        "hotspots": [],
+        "key_themes": [],
+        "key_findings": [],
+        "entities": [],
+        "statistics": [],
         "data_quality": "Unknown",
         "completeness": 0.0,
         "recommendations": [],

@@ -1,4 +1,4 @@
-"""Enums used across the LCA Multi-Agent system."""
+"""Enums used across the Multi-Document Analysis system."""
 from enum import Enum
 
 

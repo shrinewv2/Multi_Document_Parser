@@ -84,7 +84,7 @@ export default function DropZone({ onFilesAccepted, disabled }: DropZoneProps) {
             <>
               <div>
                 <p className="text-text-primary font-body text-lg mb-1">
-                  Drag & drop LCA documents here
+                  Drag & drop documents here
                 </p>
                 <p className="text-text-muted text-sm">
                   or <span className="text-accent-green underline">browse files</span>

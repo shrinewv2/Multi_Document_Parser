@@ -33,7 +33,7 @@ export default function Layout({ children }: LayoutProps) {
             </div>
             <div>
               <h1 className="font-heading text-lg font-semibold text-text-primary">
-                LCA Analyst
+                Multi Document Parser
               </h1>
               <p className="text-xs text-text-muted font-mono">Multi-Agent System</p>
             </div>
@@ -71,7 +71,7 @@ export default function Layout({ children }: LayoutProps) {
         {/* Footer */}
         <div className="p-4 border-t border-white/5">
           <p className="text-xs text-text-muted font-mono text-center">
-            v1.0.0 · Multi-Agent LCA
+            v1.0.0 · Multi-Agent Parser
           </p>
         </div>
       </aside>

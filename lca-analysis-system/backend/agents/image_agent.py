@@ -80,7 +80,6 @@ class ImageVLMAgent(BaseAgent):
                 "extracted_content": extraction,
                 "low_confidence": low_confidence,
             },
-            lca_relevant=True,  # Let downstream analysis determine relevance
             confidence=confidence_raw / 5.0,
             low_confidence_pages=[1] if low_confidence else [],
             word_count=len(full_markdown.split()),

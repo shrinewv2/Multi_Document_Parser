@@ -1,4 +1,4 @@
-"""Stage 1 — Per-Document Summaries for LCA synthesis."""
+"""Stage 1 — Per-Document Summaries for document synthesis."""
 
 from typing import Any
 
@@ -9,23 +9,24 @@ from backend.processing.bedrock_client import invoke_claude_sonnet
 logger = structlog.get_logger(__name__)
 
 
-PER_DOC_SUMMARY_PROMPT = """You are an expert LCA (Life Cycle Assessment) analyst.
+PER_DOC_SUMMARY_PROMPT = """You are an expert document analyst.
 
-Produce a structured 300-500 word summary of the following extracted LCA document content.
+Produce a structured 300-500 word summary of the following document content.
 
 Cover:
 - What document this is (type, apparent purpose)
-- What LCA data it contains (which impact categories, functional unit if identified, system boundary if stated)
+- Key topics and themes covered
+- Important data, statistics, or findings
+- Notable entities (people, organizations, products, locations)
 - Data quality assessment based on the validation report provided
-- Any red flags or missing information
-- Key numeric findings (up to 5 most significant values)
+- Any issues or missing information
 
 Format the summary as Markdown with these EXACT sub-headings:
 ### Document Overview
-### LCA Content
+### Key Topics
+### Important Findings
+### Notable Entities
 ### Data Quality
-### Key Findings
-### Flags
 
 Document filename: {filename}
 Document type: {file_type}
@@ -66,7 +67,7 @@ async def summarize_document(
     try:
         summary = await invoke_claude_sonnet(
             prompt=prompt,
-            system="You are an LCA document analyst. Return only Markdown formatted text.",
+            system="You are a document analyst. Return only Markdown formatted text.",
             max_tokens=2048,
         )
 

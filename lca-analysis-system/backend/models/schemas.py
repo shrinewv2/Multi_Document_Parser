@@ -1,4 +1,4 @@
-"""All Pydantic models (request/response/internal) for the LCA system."""
+"""All Pydantic models (request/response/internal) for the document analysis system."""
 from __future__ import annotations
 
 from datetime import datetime
@@ -38,7 +38,6 @@ class ParsedOutput(BaseModel):
     agent: str
     markdown: str
     structured_json: Dict[str, Any] = Field(default_factory=dict)
-    lca_relevant: bool = False
     confidence: float = 0.0
     low_confidence_pages: List[int] = Field(default_factory=list)
     word_count: int = 0

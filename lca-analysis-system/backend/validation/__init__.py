@@ -1,10 +1,11 @@
-"""Validation layer for LCA data quality assurance."""
+"""Validation layer for document data quality assurance."""
 
-from backend.validation.lca_taxonomy import (
-    EF_31_CATEGORIES,
-    LIFE_CYCLE_STAGES,
-    RECIPE_2016_MIDPOINT,
-    is_known_category,
+from backend.validation.document_taxonomy import (
+    COMMON_UNITS,
+    DOCUMENT_CATEGORIES,
+    ENTITY_TYPES,
+    QUALITY_INDICATORS,
+    get_quality_rating,
     is_recognized_unit,
 )
 from backend.validation.llm_validator import LLMValidator
@@ -13,9 +14,10 @@ from backend.validation.rule_validator import RuleValidator
 __all__ = [
     "RuleValidator",
     "LLMValidator",
-    "EF_31_CATEGORIES",
-    "RECIPE_2016_MIDPOINT",
-    "LIFE_CYCLE_STAGES",
-    "is_known_category",
+    "COMMON_UNITS",
+    "DOCUMENT_CATEGORIES",
+    "ENTITY_TYPES",
+    "QUALITY_INDICATORS",
+    "get_quality_rating",
     "is_recognized_unit",
 ]

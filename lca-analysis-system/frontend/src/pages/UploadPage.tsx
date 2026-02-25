@@ -59,10 +59,10 @@ export default function UploadPage() {
         className="space-y-2"
       >
         <h2 className="font-heading text-3xl font-semibold text-text-primary">
-          Upload LCA Documents
+          Upload Documents
         </h2>
         <p className="text-text-muted font-body">
-          Upload your Life Cycle Assessment files for multi-agent analysis. Supported formats
+          Upload your documents for multi-agent analysis and summarization. Supported formats
           include Excel, PDF, images, mind maps, and more.
         </p>
       </motion.div>

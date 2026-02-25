@@ -1,4 +1,4 @@
-"""LCA Multi-Agent Analysis System — FastAPI Application.
+"""Multi-Document Analysis System — FastAPI Application.
 
 All routes under /api/v1.
 """
@@ -33,8 +33,8 @@ logger = structlog.get_logger(__name__)
 settings = get_settings()
 
 app = FastAPI(
-    title="LCA Multi-Agent Analysis System",
-    description="Automated Life Cycle Assessment document analysis using multi-agent AI",
+    title="Multi-Document Analysis System",
+    description="Automated document analysis and summarization using multi-agent AI",
     version="1.0.0",
 )
 
@@ -192,7 +192,7 @@ async def download_report(job_id: str):
             iter([content.encode("utf-8")]),
             media_type="text/markdown",
             headers={
-                "Content-Disposition": f'attachment; filename="lca_report_{job_id}.md"'
+                "Content-Disposition": f'attachment; filename="analysis_report_{job_id}.md"'
             },
         )
     except Exception as e:
@@ -213,7 +213,7 @@ async def download_json(job_id: str):
             iter([content.encode("utf-8")]),
             media_type="application/json",
             headers={
-                "Content-Disposition": f'attachment; filename="lca_analysis_{job_id}.json"'
+                "Content-Disposition": f'attachment; filename="document_analysis_{job_id}.json"'
             },
         )
     except Exception as e:
@@ -234,7 +234,7 @@ async def download_audit(job_id: str):
             iter([content.encode("utf-8")]),
             media_type="application/json",
             headers={
-                "Content-Disposition": f'attachment; filename="lca_audit_{job_id}.json"'
+                "Content-Disposition": f'attachment; filename="audit_trail_{job_id}.json"'
             },
         )
     except Exception as e:

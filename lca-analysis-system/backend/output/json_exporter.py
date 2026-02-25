@@ -24,15 +24,15 @@ async def export_analysis_json(
     {
       "job_id": "...",
       "analysis_date": "ISO8601",
-      "functional_unit": "...",
-      "system_boundary": "...",
-      "impact_method": "...",
-      "impact_results": [...],
-      "hotspots": [...],
+      "key_themes": [...],
+      "key_findings": [...],
+      "entities": [...],
+      "statistics": [...],
       "data_quality": "...",
       "completeness": 0.82,
       "files_processed": 5,
-      "validation_summary": {...}
+      "validation_summary": {...},
+      "recommendations": [...]
     }
     """
     file_records = file_records or []
@@ -45,14 +45,17 @@ async def export_analysis_json(
     failed = sum(1 for v in validation_summaries if v.get("status") == "failed")
     quarantined = sum(1 for v in validation_summaries if v.get("status") == "quarantined")
 
+    # Collect document types from file records
+    document_types = list(set(fr.get("file_type", "UNKNOWN") for fr in file_records))
+
     analysis_json = {
         "job_id": job_id,
         "analysis_date": datetime.now(timezone.utc).isoformat(),
-        "functional_unit": structured.get("functional_unit"),
-        "system_boundary": structured.get("system_boundary"),
-        "impact_method": structured.get("impact_method"),
-        "impact_results": structured.get("impact_results", []),
-        "hotspots": structured.get("hotspots", []),
+        "document_types": document_types,
+        "key_themes": structured.get("key_themes", []),
+        "key_findings": structured.get("key_findings", []),
+        "entities": structured.get("entities", []),
+        "statistics": structured.get("statistics", []),
         "data_quality": structured.get("data_quality", "Unknown"),
         "completeness": structured.get("completeness", 0.0),
         "files_processed": len(file_records),

@@ -42,8 +42,7 @@ class ExcelAgent(BaseAgent):
                     agent=self.agent_name,
                     markdown=markdown,
                     structured_json=parsed,
-                    lca_relevant=True,  # Let downstream analysis determine relevance
-                    confidence=0.95,
+                                        confidence=0.95,
                     word_count=len(markdown.split()),
                 )
             except json.JSONDecodeError:
@@ -68,8 +67,7 @@ class ExcelAgent(BaseAgent):
                     agent=self.agent_name,
                     markdown=markdown,
                     structured_json=parsed,
-                    lca_relevant=True,
-                    confidence=0.80,
+                                        confidence=0.80,
                     word_count=len(markdown.split()),
                 )
             except json.JSONDecodeError:
@@ -236,8 +234,7 @@ except Exception as e:
             agent=self.agent_name,
             markdown=full_md,
             structured_json=structured,
-            lca_relevant=True,  # Let downstream analysis determine relevance
-            confidence=0.70,
+                        confidence=0.70,
             word_count=len(full_md.split()),
         )
 

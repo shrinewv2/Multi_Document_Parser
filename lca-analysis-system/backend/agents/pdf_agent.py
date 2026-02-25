@@ -89,7 +89,6 @@ class PDFHybridAgent(BaseAgent):
                 "page_count": len(page_outputs),
                 "page_types": [c["type"] if not is_scanned else "scanned" for c in (classify_all_pages(fitz.open(stream=file_bytes, filetype="pdf")) if not is_scanned else [{"type": "scanned"}] * len(page_outputs))],
             },
-            lca_relevant=True,
             confidence=round(min(avg_confidence, 1.0), 3),
             low_confidence_pages=low_confidence_pages,
             word_count=len(full_markdown.split()),

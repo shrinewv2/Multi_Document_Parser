@@ -13,7 +13,7 @@ interface ImpactChartProps {
   data: {
     labels: string[]
     values: number[]
-    units: string[]
+    units?: string[]
   }
 }
 
@@ -40,7 +40,7 @@ export default function ImpactChart({ data }: ImpactChartProps) {
     name: label.length > 25 ? label.slice(0, 22) + '…' : label,
     fullName: label,
     value: data.values[i],
-    unit: data.units[i],
+    unit: data.units?.[i] || '',
   }))
 
   return (

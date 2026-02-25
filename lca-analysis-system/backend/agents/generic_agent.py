@@ -68,7 +68,6 @@ class GenericAgent(BaseAgent):
             agent=self.agent_name,
             markdown=markdown,
             structured_json=structured,
-            lca_relevant=True,  # Let downstream analysis determine relevance
             confidence=0.75 if markdown else 0.1,
             word_count=len(markdown.split()),
         )

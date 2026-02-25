@@ -26,7 +26,7 @@ type TabId = 'overview' | 'impact' | 'documents' | 'validation' | 'report'
 
 const TABS: { id: TabId; label: string; icon: React.ElementType }[] = [
   { id: 'overview', label: 'Overview', icon: BarChart3 },
-  { id: 'impact', label: 'Impact Analysis', icon: Flame },
+  { id: 'impact', label: 'Insights', icon: Flame },
   { id: 'documents', label: 'Documents', icon: FileText },
   { id: 'validation', label: 'Validation', icon: Shield },
   { id: 'report', label: 'Full Report', icon: BookOpen },
@@ -160,25 +160,27 @@ export default function ReportPage() {
                 />
               </div>
 
-              {/* Functional Unit */}
+              {/* Key Themes */}
               <div className="bg-bg-secondary border border-white/5 rounded-xl p-6">
-                <h4 className="text-sm font-body text-text-muted mb-3">Functional Unit</h4>
-                <p className="text-text-primary font-body text-lg">
-                  {json?.functional_unit || 'Not specified'}
-                </p>
-                <h4 className="text-sm font-body text-text-muted mt-4 mb-2">System Boundary</h4>
-                <p className="text-text-secondary font-body text-sm">
-                  {json?.system_boundary || 'Not specified'}
-                </p>
+                <h4 className="text-sm font-body text-text-muted mb-3">Key Themes</h4>
+                <div className="flex flex-wrap gap-2">
+                  {json?.key_themes?.length > 0 ? json.key_themes.slice(0, 5).map((theme: string, i: number) => (
+                    <span key={i} className="px-2 py-1 bg-accent-green/10 text-accent-green text-xs rounded">
+                      {theme}
+                    </span>
+                  )) : (
+                    <p className="text-text-secondary font-body text-sm">No themes identified</p>
+                  )}
+                </div>
               </div>
 
               {/* Data Quality */}
               <div className="bg-bg-secondary border border-white/5 rounded-xl p-6">
                 <h4 className="text-sm font-body text-text-muted mb-3">Data Quality</h4>
                 <p className="text-text-primary font-body">{json?.data_quality || 'N/A'}</p>
-                <h4 className="text-sm font-body text-text-muted mt-4 mb-2">Impact Method</h4>
+                <h4 className="text-sm font-body text-text-muted mt-4 mb-2">Document Types</h4>
                 <p className="text-text-secondary font-body text-sm">
-                  {json?.impact_method || 'Not specified'}
+                  {json?.document_types?.join(', ') || 'Not specified'}
                 </p>
               </div>
             </div>
@@ -192,12 +194,12 @@ export default function ReportPage() {
             )}
 
             {/* Impact chart preview */}
-            {viz?.impact_bar_chart && (
+            {viz?.theme_distribution && (
               <div className="bg-bg-secondary border border-white/5 rounded-xl p-6">
                 <h3 className="text-sm font-body text-text-secondary mb-4">
-                  Environmental Impact Categories
+                  Theme Distribution
                 </h3>
-                <ImpactChart data={viz.impact_bar_chart} />
+                <ImpactChart data={viz.theme_distribution} />
               </div>
             )}
 
@@ -222,39 +224,35 @@ export default function ReportPage() {
 
         {activeTab === 'impact' && (
           <div className="space-y-6">
-            {viz?.impact_bar_chart && (
+            {viz?.theme_distribution && (
               <div className="bg-bg-secondary border border-white/5 rounded-xl p-6">
                 <h3 className="text-sm font-body text-text-secondary mb-4">
-                  Impact Category Results
+                  Theme Distribution
                 </h3>
-                <ImpactChart data={viz.impact_bar_chart} />
+                <ImpactChart data={viz.theme_distribution} />
               </div>
             )}
-            {viz?.hotspot_pareto && (
+            {viz?.entity_frequency && (
               <div className="bg-bg-secondary border border-white/5 rounded-xl p-6">
                 <h3 className="text-sm font-body text-text-secondary mb-4">
-                  Hotspot Pareto Analysis
+                  Entity Frequency
                 </h3>
-                <HotspotChart data={viz.hotspot_pareto} />
+                <HotspotChart data={viz.entity_frequency} />
               </div>
             )}
-            {/* Stage coverage */}
-            {viz?.stage_coverage_heatmap && (
+            {/* Document types breakdown */}
+            {viz?.document_types && (
               <div className="bg-bg-secondary border border-white/5 rounded-xl p-6">
                 <h3 className="text-sm font-body text-text-secondary mb-4">
-                  Life Cycle Stage Coverage
+                  Document Types
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {viz.stage_coverage_heatmap.stages.map((stage: string, i: number) => (
+                  {viz.document_types.labels.map((docType: string, i: number) => (
                     <div
-                      key={stage}
-                      className={`px-3 py-2 rounded-lg text-xs font-mono ${
-                        viz.stage_coverage_heatmap.covered[i]
-                          ? 'bg-accent-green/10 text-accent-green border border-accent-green/20'
-                          : 'bg-white/5 text-text-muted border border-white/5'
-                      }`}
+                      key={docType}
+                      className="px-3 py-2 rounded-lg text-xs font-mono bg-accent-green/10 text-accent-green border border-accent-green/20"
                     >
-                      {stage}
+                      {docType} ({viz.document_types.values[i]})
                     </div>
                   ))}
                 </div>
@@ -289,37 +287,35 @@ export default function ReportPage() {
             {report.validation_summary && (
               <ValidationTable summary={report.validation_summary} />
             )}
-            {/* Impact results table */}
-            {json?.impact_results?.length > 0 && (
+            {/* Key Findings table */}
+            {json?.key_findings?.length > 0 && (
               <div className="bg-bg-secondary border border-white/5 rounded-xl overflow-hidden">
                 <div className="px-6 py-4 border-b border-white/5">
                   <h3 className="text-sm font-body text-text-secondary">
-                    Impact Results Detail
+                    Key Findings
                   </h3>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-white/5">
-                        <th className="px-6 py-3 text-left font-mono text-text-muted text-xs">Category</th>
-                        <th className="px-6 py-3 text-right font-mono text-text-muted text-xs">Value</th>
-                        <th className="px-6 py-3 text-left font-mono text-text-muted text-xs">Unit</th>
-                        <th className="px-6 py-3 text-left font-mono text-text-muted text-xs">Stage</th>
+                        <th className="px-6 py-3 text-left font-mono text-text-muted text-xs">Finding</th>
+                        <th className="px-6 py-3 text-left font-mono text-text-muted text-xs">Source</th>
+                        <th className="px-6 py-3 text-right font-mono text-text-muted text-xs">Confidence</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {json.impact_results.map(
+                      {json.key_findings.map(
                         (
-                          row: { category: string; value: number; unit: string; stage: string | null },
+                          row: { finding: string; source?: string; confidence?: number },
                           i: number
                         ) => (
                           <tr key={i} className="border-b border-white/5 last:border-0">
-                            <td className="px-6 py-2.5 font-body text-text-primary">{row.category}</td>
+                            <td className="px-6 py-2.5 font-body text-text-primary">{row.finding}</td>
+                            <td className="px-6 py-2.5 font-mono text-text-muted">{row.source || '—'}</td>
                             <td className="px-6 py-2.5 font-mono text-text-secondary text-right">
-                              {row.value?.toExponential(3) ?? '—'}
+                              {row.confidence ? `${(row.confidence * 100).toFixed(0)}%` : '—'}
                             </td>
-                            <td className="px-6 py-2.5 font-mono text-text-muted">{row.unit}</td>
-                            <td className="px-6 py-2.5 font-mono text-text-muted">{row.stage || '—'}</td>
                           </tr>
                         )
                       )}

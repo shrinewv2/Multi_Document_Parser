@@ -9,7 +9,7 @@ from pydantic_settings import BaseSettings
 
 
 class Settings(BaseSettings):
-    """All environment configuration for the LCA Multi-Agent System."""
+    """All environment configuration for the Multi-Document Analysis System."""
 
     # AWS Core
     AWS_REGION: str = Field(default="us-east-1")

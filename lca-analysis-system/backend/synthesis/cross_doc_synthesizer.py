@@ -1,4 +1,4 @@
-"""Stage 2 — Cross-Document Synthesis for LCA analysis."""
+"""Stage 2 — Cross-Document Synthesis for document analysis."""
 
 from typing import Any
 
@@ -9,25 +9,24 @@ from backend.processing.bedrock_client import invoke_claude_sonnet
 logger = structlog.get_logger(__name__)
 
 
-CROSS_DOC_SYNTHESIS_PROMPT = """You are an expert LCA (Life Cycle Assessment) analyst performing a cross-document synthesis.
+CROSS_DOC_SYNTHESIS_PROMPT = """You are an expert document analyst performing a cross-document synthesis.
 
-You are given per-document summaries from {doc_count} LCA-related documents that have been individually analysed. Your task is to synthesise a unified analysis.
+You are given per-document summaries from {doc_count} documents that have been individually analysed. Your task is to synthesise a unified analysis.
 
 Identify:
-1. Which documents cover which life cycle stages (A1-A3 manufacturing, A4-A5 construction, B1-B7 use, C1-C4 end-of-life, D benefits)
-2. Any conflicts (different functional units, conflicting impact values for the same process)
-3. Complementary data (documents that together cover a complete cradle-to-grave scope)
-4. Overall methodological consistency (is the same impact assessment method used throughout?)
-5. Write a unified narrative describing the complete LCA study covered by all documents
+1. Common themes and topics across all documents
+2. Complementary information (how documents relate to each other)
+3. Any conflicts or discrepancies between documents
+4. Key findings that emerge from the collection
+5. Write a unified narrative connecting all documents
 
 Return your analysis as a Markdown document with these EXACT sections:
-## Study Overview
-## Functional Unit
-## System Boundary
-## Coverage by Life Cycle Stage
-## Methodological Consistency
+## Overview
+## Common Themes
+## Key Findings Across Documents
+## Complementary Information
 ## Conflicts and Discrepancies
-## Cross-Document Synthesis
+## Unified Summary
 
 {user_context}
 
@@ -69,8 +68,8 @@ async def synthesize_across_documents(
         synthesis = await invoke_claude_sonnet(
             prompt=prompt,
             system=(
-                "You are an LCA synthesis expert. Produce a thorough cross-document "
-                "analysis in Markdown format. Be specific about data, not generic."
+                "You are a document synthesis expert. Produce a thorough cross-document "
+                "analysis in Markdown format. Be specific about findings, not generic."
             ),
             max_tokens=4096,
         )

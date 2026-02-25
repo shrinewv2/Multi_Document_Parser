@@ -53,19 +53,22 @@ export interface AnalysisReport {
   structured_json: {
     job_id: string
     analysis_date: string
-    functional_unit: string | null
-    system_boundary: string | null
-    impact_method: string | null
-    impact_results: Array<{
-      category: string
-      value: number
-      unit: string
-      stage: string | null
+    document_types: string[]
+    key_themes: string[]
+    key_findings: Array<{
+      finding: string
+      source?: string
+      confidence?: number
     }>
-    hotspots: Array<{
-      process: string
-      contribution_pct: number | null
-      impact_category: string
+    entities: Array<{
+      name: string
+      type: string
+      mentions?: number
+    }>
+    statistics: Array<{
+      metric: string
+      value: string | number
+      context?: string
     }>
     data_quality: string
     completeness: number
@@ -79,10 +82,10 @@ export interface AnalysisReport {
     recommendations: string[]
   }
   viz_data: {
-    impact_bar_chart: { labels: string[]; values: number[]; units: string[] }
-    hotspot_pareto: { labels: string[]; values: number[]; cumulative_pct: number[] }
+    theme_distribution: { labels: string[]; values: number[] }
+    entity_frequency: { labels: string[]; values: number[]; types: string[] }
+    document_types: { labels: string[]; values: number[] }
     completeness_gauge: { value: number; label: string }
-    stage_coverage_heatmap: { stages: string[]; covered: boolean[] }
     data_quality_scores: { file_ids: string[]; scores: number[]; labels: string[] }
   }
   validation_summary: Record<string, number>

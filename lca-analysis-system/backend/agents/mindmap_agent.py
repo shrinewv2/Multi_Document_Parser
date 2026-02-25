@@ -41,15 +41,12 @@ class MindMapAgent(BaseAgent):
             markdown = "# Unable to parse mind map"
             warnings.append("No content could be extracted from the mind map file")
 
-        # Generate LCA context summary
+        # Generate context summary
         summary = ""
         if markdown and markdown != "# Unable to parse mind map":
-            summary = self._generate_lca_summary(markdown, file_meta)
+            summary = self._generate_summary(markdown, file_meta)
             if summary:
                 markdown += f"\n\n## Mind Map Summary\n\n{summary}"
-
-        lca_keywords = ["lca", "impact", "co2", "emission", "life cycle", "functional unit"]
-        lca_relevant = any(kw in markdown.lower() for kw in lca_keywords)
 
         return ParsedOutput(
             file_id=file_meta.file_id,
@@ -57,7 +54,6 @@ class MindMapAgent(BaseAgent):
             agent=self.agent_name,
             markdown=markdown,
             structured_json={"mind_map_type": file_meta.file_type.value, "summary": summary},
-            lca_relevant=lca_relevant,
             confidence=0.85 if markdown != "# Unable to parse mind map" else 0.2,
             word_count=len(markdown.split()),
             warnings=warnings,
@@ -185,18 +181,18 @@ class MindMapAgent(BaseAgent):
             warnings.append(f"VLM fallback failed: {str(e)}")
             return "# Unable to parse mind map image"
 
-    def _generate_lca_summary(self, markdown: str, file_meta: FileMetadata) -> str:
-        """Generate an LCA context summary using Claude Haiku."""
+    def _generate_summary(self, markdown: str, file_meta: FileMetadata) -> str:
+        """Generate a content summary using Claude Haiku."""
         try:
             prompt = (
-                "This is a mind map from an LCA study. Summarise the key topics, "
-                "identify any LCA-specific nodes (impact categories, processes, life cycle stages, "
-                "methodologies), and flag missing standard LCA components.\n\n"
+                "This is a mind map document. Summarise the key topics and themes, "
+                "identify the main nodes and their relationships, "
+                "and provide a brief overview of the content structure.\n\n"
                 f"Mind map content:\n{markdown[:6000]}"
             )
-            system = "You are an LCA expert. Provide a concise analysis summary."
+            system = "You are a document analyst. Provide a concise summary."
             response = invoke_claude_haiku(prompt, system, max_tokens=1024)
             return response
         except Exception as e:
-            logger.warning("lca_summary_failed", error=str(e))
+            logger.warning("summary_failed", error=str(e))
             return ""

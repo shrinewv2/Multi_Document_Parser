@@ -11,7 +11,7 @@ logger = get_logger("base_agent")
 
 class BaseAgent(ABC):
     """
-    Abstract base class for all LCA document processing agents.
+    Abstract base class for all document processing agents.
     Every agent must implement the `process` method.
     """
 
@@ -61,7 +61,6 @@ class BaseAgent(ABC):
                 agent=self.agent_name,
                 markdown=f"# Error Processing {file_meta.original_name}\n\n{error_msg}",
                 structured_json={"error": str(e)},
-                lca_relevant=False,
                 confidence=0.0,
                 processing_time_s=elapsed,
                 errors=[error_msg],
